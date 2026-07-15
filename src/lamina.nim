@@ -190,7 +190,7 @@ include project, draw
 proc init() =
   configFile = getSaveDir("lamina") / "config.json"
 
-  imguiInitFau(appName = "lamina", theme = themeComfy, font = "Ubuntu-Light.ttf")
+  imguiInitFau(theme = themeComfy, font = "Ubuntu-Light.ttf")
   loadConfig()
 
   alphaTex = loadTexture("alpha.png", wrap = twRepeat)
@@ -503,4 +503,4 @@ proc run =
   
   doUi()
 
-initFau(run, init, initParams(title = "Lamina"))
+initFau(run, init, initParams(title = "Lamina", appName = "lamina"))

@@ -1,4 +1,4 @@
-version       = "1.0.0"
+version       = "1.0.1"
 author        = "Anuken"
 description   = "lamina"
 license       = "who knows"
@@ -22,6 +22,9 @@ const
     (name: "win64", os: "windows", cpu: "amd64", args: "--gcc.exe:x86_64-w64-mingw32-gcc --gcc.linkerexe:x86_64-w64-mingw32-g++"),
     (name: "mac64", os: "macosx", cpu: "amd64", args: "")
   ]
+
+task linuxInstall, "Run & install Linux desktop file (hacky)":
+  shell &"nim r -d:release -d:danger -d:linuxCreateDesktopFile -o:build/{app} src/{app}"
 
 task pack, "Pack textures":
   shell &"faupack -p:{getCurrentDir()}/assets-raw/sprites -o:{getCurrentDir()}/assets/atlas"

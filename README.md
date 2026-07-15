@@ -29,3 +29,11 @@ Download `lamina-win64.exe` at the [Releases](https://github.com/Anuken/Lamina/r
 3. If on Linux, `sudo apt install -y xorg-dev libgl1-mesa-dev` or equivalent packages
 4. `cd fau && nimble install -y && cd ..`
 5. `nimble debug` to run
+
+## Installing .desktop on Linux
+
+1. Follow the compilation steps above
+2. Run `nimble installLinux`
+
+This creates a `lamina.desktop` file in `~/.local/share/applications/`, which runs the output executable in the build folder.
+It's not really a proper installation, but may be convenient for some people.

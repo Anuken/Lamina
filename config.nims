@@ -21,6 +21,7 @@ when defined(sanitize):
   switch("passC", "-fsanitize=leak")
   switch("passL", "-fsanitize=address")
   switch("passL", "-fsanitize=leak")
+  --d:useMalloc
 
 --mm:arc
 --tlsEmulation:off
@@ -30,13 +31,13 @@ when defined(release) or defined(danger):
   --passL:"-flto"
   --d:strip
 else:
-  #better compiler/linker performance with local assets
-  --d:localAssets
-  #core profile catches more errors
-  --d:fauGlCoreProfile
+  when defined(debug):
+    #better compiler/linker performance with local assets
+    --d:localAssets
+    #core profile catches more errors
+    --d:fauGlCoreProfile
 
 when defined(Android):
-  #why isn't this the default??
   #--d:androidNDK
   --d:androidFullscreen
 
@@ -72,3 +73,4 @@ else:
     switch("clang.linkerexe", "g++")
   else:
     switch("gcc.linkerexe", "g++")
+

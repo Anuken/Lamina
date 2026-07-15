@@ -12,3 +12,4 @@ android/local.properties
 .DS_Store
 nimble.develop
 nimble.paths
+nimbledeps
