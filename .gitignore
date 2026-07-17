@@ -13,3 +13,4 @@ android/local.properties
 nimble.develop
 nimble.paths
 nimbledeps
+*.iml

@@ -34,8 +34,7 @@ jobs:
           nimble install -y
           cd ..
       - name: Build windows version
-        run: |
-          nimble deploy win
+        run: nimble deploy win
 	  - name: Upload build
         uses: actions/upload-artifact@v7
         with:
