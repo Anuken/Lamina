@@ -7,7 +7,7 @@ import std/[os, math, sets, sequtils, algorithm, strformat, strutils]
 import pkg/[jsony]
 from pkg/pixie import Image, newImage, readImage, writeFile, flipVertical, `[]`
 
-type 
+type
   Snapshot = object
     size: Vec2i
     selected: int
@@ -29,7 +29,7 @@ type
     layers: seq[Layer]
     selectedLayer: int
     scaling: int = 8
-    
+
   Config = object
     lastFolder: string
     lastProjectFile: string
@@ -63,7 +63,7 @@ proc canvasChanged() =
   state.operations.add snapshot
   state.saved = false
 
-proc resetZoom = 
+proc resetZoom =
   state.zoom = (state.size.y + 2) / fau.size.y
 
 proc restoreState(snap: Snapshot) =
@@ -103,7 +103,7 @@ proc getTopLayer(pos: Vec2i): int =
   if not pos.inBounds(state.size): return -1
   for i in countdown(state.layers.len - 1, 0, 1):
     if state.layers[i].data[pos.x + pos.y*state.size.x]: return i
-  
+
   return -1
 
 proc shiftLayer(layer: var Layer, dir: Vec2i) =
@@ -118,7 +118,7 @@ proc shiftLayer(layer: var Layer, dir: Vec2i) =
 
   canvasChanged()
 
-proc newLayer(size: Vec2i, color: Color): Layer = 
+proc newLayer(size: Vec2i, color: Color): Layer =
   Layer(data: newBitset(size.x * size.y), color: color)
 
 proc importImage(path: string, extrude = true) =
@@ -129,14 +129,14 @@ proc importImage(path: string, extrude = true) =
   try:
     let img = readImage(path)
 
-    var 
+    var
       colors = initHashSet[Color]()
       used = initHashSet[Color]()
 
     for x in 0..<img.width:
       for y in 0..<img.height:
         colors.incl fixColor(cast[Color](img[x, y]))
-    
+
     if colors.len > 32:
       showError("Failed to import image: too many colors")
       return
@@ -149,7 +149,7 @@ proc importImage(path: string, extrude = true) =
     var ordered = colors.toSeq()
     ordered.sort do(a, b: Color) -> int:
       cmp(a.toHsv.h, b.toHsv.h)
-    
+
     state.size = vec2i(img.width, img.height)
     state.layers.setLen(0)
     state.selectedLayer = 0
@@ -198,7 +198,7 @@ proc init() =
 
   if config.lastProjectFile != "":
     loadProject(config.lastProjectFile)
-  
+
   #create new canvas
   if state.size.x == 0:
     newProject()
@@ -230,8 +230,8 @@ proc tryDeleteLayer =
 
 proc tryMoveLayer(dir: int, moveLayer: bool) =
   if dir != 0 and state.selectedLayer + dir < state.layers.len and state.selectedLayer + dir >= 0:
-    
-    if moveLayer: 
+
+    if moveLayer:
       swap(state.layers[state.selectedLayer], state.layers[state.selectedLayer + dir])
       canvasChanged()
     state.selectedLayer += dir
@@ -246,7 +246,7 @@ proc doUi =
     for i, num in allNumberKeys.pairs:
       if num.tapped and i < state.layers.len:
         state.selectedLayer = i
-    
+
     let dir = axisTap(keyDown, keyUp)
 
     if dir != 0 and not shiftDown():
@@ -254,7 +254,7 @@ proc doUi =
 
     if keySpace.tapped: addNewLayer()
     if keyDelete.tapped and state.layers.len > 1: tryDeleteLayer()
-    
+
     let moveAxis = axisTap2(keyLeft, keyRight, keyDown, keyUp).vec2i
     if shiftDown() and moveAxis != vec2i():
       shiftLayer(state.layers[state.selectedLayer], moveAxis)
@@ -275,9 +275,9 @@ proc doUi =
       if keyO.tapped: showLoadFile()
 
       if keyS.tapped:
-        if shiftDown() or config.lastProjectFile == "": 
+        if shiftDown() or config.lastProjectFile == "":
           showSaveFile()
-        else: 
+        else:
           saveProject(config.lastProjectFile)
           renderProject()
           state.saved = true
@@ -289,7 +289,7 @@ proc doUi =
       if igMenuItem("New", shortcut = "Ctrl+N"): newProject()
       if igMenuItem("Open", shortcut = "Ctrl+O"): showLoadFile()
       igBeginDisabled(config.lastProjectFile == "")
-      if igMenuItem("Save", shortcut = "Ctrl+S"): 
+      if igMenuItem("Save", shortcut = "Ctrl+S"):
         saveProject(config.lastProjectFile)
         renderProject()
         state.saved = true
@@ -309,7 +309,7 @@ proc doUi =
 
       if igMenuItem("Grid", selected = config.grid, shortcut = "G"): config.grid = not config.grid
       if igMenuItem("Background", selected = config.bg, shortcut = "B"): config.bg = not config.bg
-        
+
       igEndMenu()
 
     if igBeginMenu("Edit"):
@@ -325,9 +325,9 @@ proc doUi =
         resizeVal = state.size
         postCallback:
           igOpenPopup("Resize")
-        
+
       igEndMenu()
-    
+
     if igBeginMenu("Layer"):
       igBeginDisabled(state.layers.len <= 1)
       if igMenuItem("Delete Layer", shortcut = "Del"): tryDeleteLayer()
@@ -343,7 +343,7 @@ proc doUi =
       igEndMenu()
 
     igEndMainMenuBar()
-  
+
   let w = 350f
 
   var r = align(fau.size, vec2(w, fau.size.y - windowHeight), daTopRight)
@@ -354,7 +354,7 @@ proc doUi =
   igPushStyleVar(ImgUiStyleVar.WindowRounding, 0f)
   igBegin("Layers", flags = ImguiWindowFlags.NoResize or ImguiWindowFlags.NoDecoration)
   igPopStyleVar()
-  
+
   var arr = state.layers[state.selectedLayer].color.toArray
 
   igColorPicker4("Color", arr, flags = ImGuiColorEditFlags.NoAlpha)
@@ -386,25 +386,25 @@ proc doUi =
     igPushStyleColor(ImGuiCol.ButtonActive, state.layers[i].color)
     igPushStyleColor(ImGuiCol.Button, state.layers[i].color)
 
-    if sel: 
+    if sel:
       igPushStyleColor(ImGuiCol.Border, colorCoral)
       igPushStyleVar(ImgUiStyleVar.FrameBorderSize, 5f)
 
     if igButtonEx(("##Layer " & $i).cstring, vec2(46f), flags = ImGuiButtonFlags.PressedOnClick):
       state.selectedLayer = i
-    
+
     igPopStyleColor()
     igPopStyleColor()
     igPopStyleColor()
-    if sel: 
+    if sel:
       igPopStyleColor()
       igPopStyleVar()
-    
+
     igSameLine()
     igPushStyleVar(ImguiStyleVar.FramePadding, vec2(13f))
     igCheckbox(("##Show " & $i).cstring, addr state.layers[i].visible)
     igPopStyleVar()
-  
+
   if igButton("+", size = vec2(46)):
     addNewLayer()
 
@@ -419,7 +419,7 @@ proc doUi =
 
     if igButton("Ok", vec2(160f, 50f)):
       igCloseCurrentPopup()
-    
+
     igEndPopup()
 
   igSetNextWindowPos(fau.size/2f, ImGuiCond.Always, vec2(0.5f, 0.5f))
@@ -447,18 +447,18 @@ proc doUi =
 
           for y in 0..<prev.y:
             for x in 0..<prev.x:
-              let 
+              let
                 oldIdx = y*prev.x + x
                 newpos = off + vec2i(x, y)
                 newIdx = newpos.y*state.size.x + newpos.x
-              
+
               if newpos.inBounds(state.size):
                 layer.data[newIdx] = oldData[oldIdx]
-        
+
         canvasChanged()
 
     igSameLine()
-    
+
     if igButton("Cancel", vec2(120f, 0f)):
       igCloseCurrentPopup()
 
@@ -490,17 +490,17 @@ proc run =
 
     if keyMouseMiddle.tapped:
       state.panPos = fau.mouse
-    
+
     if keyMouseMiddle.down:
       fau.cam.pos -= (fau.mouse - state.panPos) * state.zoom
       state.panPos = fau.mouse
-  
+
   if (keyMouseLeft.released or keyMouseRight.released) and state.changed:
     state.changed = false
     canvasChanged()
 
   drawCanvas()
-  
+
   doUi()
 
 initFau(run, init, initParams(title = "Lamina", appName = "lamina"))
