@@ -33,13 +33,13 @@ jobs:
           cd fau
           nimble install -y
           cd ..
-      - name: Build windows version
+      
+      - name: "Build executable"
         run: nimble deploy win
-	  - name: Upload build
+
+      - name: Upload executable
         uses: actions/upload-artifact@v7
         with:
           name: Lamina executable
-          archive: false
           path: build/lamina-win64.exe
-            
-          
+          archive: false
