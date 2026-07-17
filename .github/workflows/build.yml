@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v2
+        with:
+          submodules: recursive
+      - name: "Setup nim"
+        run: |
+          curl -o nim.zip https://nim-lang.org/download/nim-2.0.8-linux_x64.tar.xz
+          tar -xf nim.zip -C ~/
+          echo "$HOME/nim-2.0.8/bin/" >> $GITHUB_PATH
+          echo "$HOME/.nimble/bin" >> $GITHUB_PATH
+          
+      - name: "Verify that nim is installed"
+        run: |
+          nim --v
+          nimble --v
+      - name: Install packages
+        run: |
+          sudo apt install -y libx11-dev libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev libgl-dev libxxf86vm-dev gcc-mingw-w64 g++-mingw-w64
+      - name: Install dependencies
+        run: |
+          cd fau
+          nimble install -y
+          cd ..
+      - name: Build windows version
+        run: |
+          nimble deploy win
+	  - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: Lamina executable
+          archive: false
+          path: build/lamina-win64.exe
+            
+          
