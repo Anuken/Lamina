@@ -1,7 +1,7 @@
 version       = "1.0.1"
 author        = "Anuken"
 description   = "lamina"
-license       = "who knows"
+license       = "MIT"
 srcDir        = "src"
 bin           = @["lamina"]
 binDir        = "build"
@@ -44,19 +44,13 @@ task web, "Deploy web build":
   shell &"nim c -d:emscripten -d:danger src/{app}.nim"
   writeFile("build/web/index.html", readFile("build/web/index.html").replace("$title$", capitalizeAscii(app)))
 
-task deployMac, "Build universal mac binary (doesn't work)":
-  shell &"nim --cpu:arm64 --passL:\"-arch arm64\" --passC:\"-arch arm64\" --os:macosx --app:gui -d:danger -o:build/{app}-mac-arm c src/{app}"
-  shell &"nim --cpu:amd64 --passL:\"-arch x86_64\" --passC:\"-arch arm64\" --os:macosx --app:gui -d:danger -o:build/{app}-mac-x86 c src/{app}"
-  
-  shell &"lipo -create build/{app}-mac-x86 build/{app}-mac-arm -output build/{app}-macos-universal"
-
 task deploy, "Build for all platforms":
   packTask()
 
   for name, os, cpu, args in builds.items:
     if commandLineParams()[^1] != "deploy" and not name.startsWith(commandLineParams()[^1]):
       continue
-    
+
     if (os == "macosx") != defined(macosx):
       continue
 

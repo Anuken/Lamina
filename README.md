@@ -33,7 +33,7 @@ Download `lamina-win64.exe` at the [Releases](https://github.com/Anuken/Lamina/r
 ## Installing .desktop on Linux
 
 1. Follow the compilation steps above
-2. Run `nimble installLinux`
+2. Run `nimble linuxInstall`
 
 This creates a `lamina.desktop` file in `~/.local/share/applications/`, which runs the output executable in the build folder.
 It's not really a proper installation, but may be convenient for some people.

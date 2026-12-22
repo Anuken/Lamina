@@ -13,9 +13,6 @@ when defined(nimsuggest) and not defined(nimscript): import system/nimscript exc
 --d:noAudio
 --d:noRecorder
 
-#skips annoying errors in polymorph (I want to clear other systems!)
---d:ecsPermissive
-
 when defined(sanitize):
   switch("passC", "-fsanitize=address")
   switch("passC", "-fsanitize=leak")
@@ -55,7 +52,7 @@ if defined(emscripten):
   --d:danger
   --define:useMalloc
   --define:noSignalHandler
-
+  
   switch("passC", "-s USE_SDL=2")
   switch("passL", "-o build/web/index.html --shell-file shell.html -O3 -s LLD_REPORT_UNDEFINED -s USE_SDL=2 -s ALLOW_MEMORY_GROWTH=1 --closure 1 --preload-file assets")
 else:
